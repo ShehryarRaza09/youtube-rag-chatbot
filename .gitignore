@@ -1,0 +1,10 @@
+﻿.env
+venv/
+__pycache__/
+*.pyc
+data/transcripts/*
+data/vectorstores/*
+!data/transcripts/.gitkeep
+!data/vectorstores/.gitkeep
+.ipynb_checkpoints/
+.streamlit/secrets.toml
