@@ -1,6 +1,7 @@
 ﻿"""Fetch YouTube video metadata (title, description, tags, category)."""
 import json
 import subprocess
+import sys
 from src.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -9,7 +10,7 @@ def fetch_video_metadata(video_id: str) -> dict:
     url = f"https://www.youtube.com/watch?v={video_id}"
     try:
         result = subprocess.run(
-            ["yt-dlp", "--dump-json", "--no-download", "--no-warnings", url],
+            [sys.executable, "-m", "yt_dlp", "--dump-json", "--no-download", "--no-warnings", url],
             capture_output=True,
             text=True,
             check=True,

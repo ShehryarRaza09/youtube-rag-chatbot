@@ -5,7 +5,6 @@ import streamlit.components.v1 as components
 
 from src.ingestion.loader import load_video
 from src.ingestion.transcript import extract_video_id
-from src.ingestion.metadata import fetch_video_metadata
 from src.vectorstore.faiss_store import build_index
 from src.rag.chain import build_chain
 
@@ -58,7 +57,15 @@ if load_btn and url:
             docs = load_video(url)
             store = build_index(docs, vid)
             chain, _ = build_chain(store)
-            meta = fetch_video_metadata(vid)
+            # load_video() already fetched the metadata - reuse it from the header doc
+            header = next((d for d in docs if d.metadata.get("is_header")), None)
+            hm = header.metadata if header else {}
+            meta = {
+                "title": hm.get("video_title", ""),
+                "channel": hm.get("video_channel", ""),
+                "categories": hm.get("video_categories", ""),
+                "tags": hm.get("video_tags", ""),
+            }
         st.session_state.chain = chain
         st.session_state.video_id = vid
         st.session_state.video_meta = meta
