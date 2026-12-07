@@ -125,10 +125,18 @@ def _invoke_with_retry(prompt, max_retries=3, base_delay=2.0, **kw):
 
 _llm_instance = None
 
-def build_chain(store):
+def build_chain(store, api_key=None):
+    """Build the question-answering chain for a loaded video.
+
+    ``api_key`` overrides GROQ_API_KEY from the environment / .env file.
+    """
     global _llm_instance
+    key = (api_key or GROQ_API_KEY or "").strip()
+    if not key:
+        raise ValueError("No Groq API key. Enter it in the sidebar or set GROQ_API_KEY in .env "
+                         "(free key: https://console.groq.com/keys)")
     _llm_instance = ChatGroq(
-        api_key=GROQ_API_KEY,
+        api_key=key,
         model=LLM_MODEL,
         temperature=TEMPERATURE,
         max_tokens=800,  # reduced from 1500 to leave TPM headroom
