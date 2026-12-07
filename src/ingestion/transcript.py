@@ -1,6 +1,7 @@
 ﻿"""Fetch YouTube transcript with fallback: youtube-transcript-api -> yt-dlp."""
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Optional
@@ -47,7 +48,7 @@ def _fetch_via_ytdlp(video_id: str) -> Optional[dict]:
             out_tmpl = str(Path(tmp) / "%(id)s.%(ext)s")
             subprocess.run(
                 [
-                    "yt-dlp",
+                    sys.executable, "-m", "yt_dlp",
                     "--skip-download",
                     "--write-auto-subs",
                     "--write-subs",

@@ -160,8 +160,10 @@ def build_chain(store):
         return question
 
     def _map_reduce(question, meta, docs, max_batches=2):
-        # Reduced batch size to 2000 chars (~500 tokens) to stay under TPM
-        batches = _batch_by_chars(docs, 2000)[:max_batches]
+        # Reduced batch size to 2000 chars (~500 tokens) to stay under TPM.
+        # Pick batches spread across the whole video instead of only the first
+        # ones, so "list everything" questions don't ignore the later parts.
+        batches = _sample_evenly(_batch_by_chars(docs, 2000), max_batches)
         log.info("MAP-REDUCE: " + str(len(batches)) + " batches")
         partials = []
         for i, batch in enumerate(batches, 1):
