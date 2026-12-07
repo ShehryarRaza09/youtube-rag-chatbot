@@ -7,6 +7,7 @@ from src.ingestion.loader import load_video
 from src.ingestion.transcript import extract_video_id
 from src.vectorstore.faiss_store import build_index
 from src.rag.chain import build_chain
+from src.config import GROQ_API_KEY
 
 st.set_page_config(page_title="YouTube RAG Chatbot", page_icon="YT", layout="wide")
 st.title("YouTube RAG Chatbot")
@@ -22,6 +23,11 @@ for k, v in defaults.items():
 
 with st.sidebar:
     st.header("Settings")
+    groq_key = st.text_input(
+        "Groq API key", value=GROQ_API_KEY, type="password",
+        help="Free key from https://console.groq.com/keys - or set GROQ_API_KEY in a .env file")
+    if not groq_key:
+        st.caption("A Groq API key is needed to answer questions.")
     url = st.text_input("YouTube URL or video ID", key="url_input")
     load_btn = st.button("Load video", type="primary")
     if st.button("Clear chat"):
@@ -56,7 +62,7 @@ if load_btn and url:
         with st.spinner("Loading..."):
             docs = load_video(url)
             store = build_index(docs, vid)
-            chain, _ = build_chain(store)
+            chain, _ = build_chain(store, api_key=groq_key)
             # load_video() already fetched the metadata - reuse it from the header doc
             header = next((d for d in docs if d.metadata.get("is_header")), None)
             hm = header.metadata if header else {}
@@ -71,6 +77,8 @@ if load_btn and url:
         st.session_state.video_meta = meta
         st.session_state.last_loaded_url = url
         st.success("Loaded: " + meta.get("title", vid))
+    except ValueError as e:
+        st.error(str(e))
     except Exception:
         st.error("FAILED:\n\n```\n" + traceback.format_exc() + "\n```")
 
